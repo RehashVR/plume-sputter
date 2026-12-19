@@ -1,0 +1,24 @@
+# Baseline case: 1.5 kW-class Hall-effect thruster on xenon,
+# 300 V / 4.5 A, 25 deg divergence half-angle, 4000 h firing,
+# with a canted fused-silica solar-array coverglass nearby.
+thruster:
+  propellant: xe
+  discharge_voltage_v: 300.0
+  beam_current_a: 4.5
+  divergence_half_angle_deg: 25.0
+  beam_flatness_exp: 2.0
+  charge_state: 1
+
+target:
+  material: fused_silica
+  thickness_um: 100.0
+  offset_axial_m: 0.8
+  offset_radial_m: 0.5
+  panel_length_m: 1.0
+  panel_cant_angle_deg: 30.0
+  grid_points: 50
+
+mission:
+  firing_hours: 4000.0
+  max_allowable_erosion_um: 50.0
+  mission_name: hall_1p5kw_xe_4000h
