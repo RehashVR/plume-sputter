@@ -92,7 +92,7 @@ TARGET_MATERIALS: dict[str, TargetMaterial] = {
         density_kg_m3=19300.0,
         surface_binding_energy_ev=3.8,
         threshold_energy_ev=20.0,
-        normal_yield_ref_atoms_ion=0.70,
+        normal_yield_ref_atoms_ion=1.00,
         default_thickness_um=5.0,
         notes="Thermal/electrical coating. PLACEHOLDER values.",
     ),
