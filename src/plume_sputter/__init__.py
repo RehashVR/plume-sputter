@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from plume-sputter!")
+"""plume-sputter: electric-propulsion plume and surface erosion modelling."""
