@@ -1,40 +1,43 @@
 # plume-sputter
 
-Ion-plume expansion and spacecraft surface sputtering erosion budgeting for
-electric propulsion (EP) systems.
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+[![CI](https://github.com/RehashVR/plume-sputter/actions/workflows/ci.yml/badge.svg)](https://github.com/RehashVR/plume-sputter/actions)
 
-`plume-sputter` models a thruster plume impinging on nearby spacecraft
-surfaces, estimates the sputtered material flux, and reports an erosion budget
-against a mission's allowable loss. Material and propellant data live in
-`src/plume_sputter/constants.py`; validated inputs are defined with Pydantic v2
-in `src/plume_sputter/config.py`.
+An open-source Python simulator modeling **electric propulsion (EP) ion-plume expansion** and **spacecraft surface sputtering erosion**—quantifying local impingement, sputter yield, and end-of-life thickness margins across Hall/ion-thruster plumes.
 
-SI units are used throughout. Ion and surface binding energies are in eV, and
-material thicknesses and erosion budgets are in micrometres (um).
+## What It Models
+
+Every stage feeds the next from a single YAML configuration:
+
+1. **Far-Field Plume Expansion (`plume.py`)** — Normalized axisymmetric super-Gaussian angular profile with inverse-square radial falloff and hemispherical current conservation.
+2. **Surface Geometry & Impingement (`geometry.py`)** — Thruster-to-panel coordinate transform, radial distance, plume polar angle, local incidence angle $\alpha$, and illumination/grazing cutoff.
+3. **Sputtering Yield & Erosion (`sputtering.py`)** — Threshold-scaled Bohdansky-style normal yield combined with a Yamamura-style oblique-incidence enhancement factor, converted to recession rate ($\mu\text{m/hr}$) and depth ($\mu\text{m}$).
+4. **Mission Coupling & CLI (`mission.py`, `cli.py`)** — Aggregates peak/mean erosion, remaining thickness, perforation status, and allowable-erosion margin via the `plume-sputter` CLI with JSON/CSV export and `PASS` / `FAIL` flagging.
+
+## Core Equations
+
+* **Normalized far-field current density:** $j(r, \theta) = \dfrac{j_0}{r^2} \exp\!\left[-\left(\dfrac{|\theta|}{\theta_{1/2}}\right)^{2p}\right]$
+* **Projected ion flux:** $\Gamma_{\text{eff}} = \dfrac{j(r, \theta)}{q \, e} \cos\alpha$
+* **Effective sputter yield:** $Y(E, \alpha) = Y_0(E) \cdot f_{\text{ang}}(\alpha)$
+* **Surface recession rate:** $\dot{h} = \dfrac{\Gamma_{\text{eff}} \, Y(E, \alpha)}{n_{\text{target}}}$
 
 ## Quickstart
 
-Requires [uv](https://docs.astral.sh/uv/) and Python >= 3.11.
-
 ```bash
-uv sync
+git clone [https://github.com/RehashVR/plume-sputter.git](https://github.com/RehashVR/plume-sputter.git)
+cd plume-sputter
+uv sync --dev
+
+# Run the default 1.5 kW Hall thruster baseline
+uv run plume-sputter --config configs/default_hall_plume.yaml
+
+# Export full results to JSON and per-station CSV
+uv run plume-sputter --config configs/default_hall_plume.yaml --json-out result.json --csv-out stations.csv
+
+# Generate sweep figures (saved to outputs/)
+uv run python examples/plume_sweep.py
+
+# Run tests and linter
 uv run pytest
 uv run ruff check .
-```
-
-Run a configuration through the library:
-
-```python
-from plume_sputter.config import SimConfig
-
-config = SimConfig.from_yaml("configs/default_hall_plume.yaml")
-print(config.mission.mission_name)
-```
-
-The baseline case in `configs/default_hall_plume.yaml` describes a 1.5 kW-class
-Hall-effect thruster on xenon (300 V, 4.5 A, 25 degree divergence half-angle)
-firing for 4000 hours near a canted fused-silica coverglass panel.
-
-## License
-
-MIT License. See the repository for the full license text.
